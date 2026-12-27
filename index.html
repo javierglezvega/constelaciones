@@ -1,8 +1,16 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Flashcards de constelaciones</title>
-<meta name="claude:search" content="App para aprender a reconocer constelaciones y estrellas a simple vista. Se marcan en una lista las constelaciones que se quieren estudiar y se practica con flashcards de cielo real sin líneas, o señalando estrellas por su nombre. El encuadre y el giro cambian cada vez. Interfaz minimalista y oscura. Constellation trainer con el cielo de Stellarium.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="App para aprender a reconocer constelaciones y estrellas a simple vista. Se marcan en una lista las constelaciones que se quieren estudiar y se practica con flashcards de cielo real sin líneas, o con estrellas: señalarlas por su nombre o decir cómo se llaman, con una ficha de datos de cada una. El encuadre y el giro cambian cada vez. Interfaz minimalista y oscura. Constellation trainer con el cielo de Stellarium.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090c13">
+<meta name="description" content="Aprende a reconocer constelaciones y estrellas a simple vista.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Constelaciones">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#090c13;--ink:#dfe6f5;--soft:#93a0bb;--rule:#28324a;--fill:#151b29;--line:#8ea6d8}
@@ -23,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;curso
 </style></head><body>
 <style>
 #inicio{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:560px;margin:auto}
-#inicio>header{display:flex;justify-content:space-between;align-items:center;padding:14px 6px 6px 20px}
+#inicio>header{display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) 6px 6px 20px}
 h1{font-size:28px;font-weight:500;line-height:1.1;margin:0}
 #lista{overflow-y:auto;padding:0 20px 20px}
 #lista h2{font-size:15px;font-weight:400;color:var(--soft);margin:22px 0 4px}
@@ -35,21 +43,21 @@ h1{font-size:28px;font-weight:500;line-height:1.1;margin:0}
 #lista div button{flex:1;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:0 0 0 4px;min-height:46px;color:var(--soft)}
 #lista .si button{color:var(--ink)}
 #lista small{color:var(--soft);font-size:14px}
-#abajo{padding:10px 16px 16px;border-top:1px solid var(--fill)}
+#abajo{padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--fill)}
 #abajo .gordo{width:100%;margin-top:10px;background:var(--line);color:#0a0e18}
 #abajo .gordo:disabled{background:var(--fill);color:var(--soft)}
 </style>
 <section id="inicio">
 <header><h1>Lista de estudio</h1><button class="icono" id="abrir" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 7h9M17 7h2M3 15h2M10 15h9"/><circle cx="14.5" cy="7" r="2.3"/><circle cx="7.5" cy="15" r="2.3"/></svg></button></header>
 <div id="lista"><p>Cargando el cielo…</p></div>
-<div id="abajo"><div class="seg" id="modo"><button data-m="con">Constelaciones</button><button data-m="est">Estrellas</button></div><button class="gordo" id="empezar" disabled>Estudiar</button></div>
+<div id="abajo"><div class="seg" id="modo"><button data-m="con">Constelaciones</button><button data-m="est">Estrellas</button></div><div class="seg" id="sub" hidden><button data-s="se">Señalar</button><button data-s="no">Nombrar</button></div><button class="gordo" id="empezar" disabled>Estudiar</button></div>
 </section>
 <style>
 #estudio{height:100%;position:relative}
-#cielo{position:absolute;inset:0 0 158px;overflow:hidden}
+#cielo{position:absolute;inset:0 0 calc(158px + env(safe-area-inset-bottom,0px));overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
-#volver{position:absolute;top:4px;left:6px}
-#pie{position:absolute;inset:auto 0 0;min-height:158px;background:var(--bg);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:10px 16px 16px;max-width:560px;margin:auto}
+#volver{position:absolute;top:calc(4px + env(safe-area-inset-top,0px));left:6px}
+#pie{position:absolute;inset:auto 0 0;min-height:158px;background:var(--bg);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto}
 #nota{margin:auto 0;text-align:center;color:var(--soft);font-size:16px;line-height:1.3}
 #nota b{color:var(--ink);font-weight:500;font-size:20px}
 #fichas{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
@@ -58,6 +66,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:poi
 #fichas [aria-pressed=false]{background:none;box-shadow:inset 0 0 0 1px #6d4a50;color:#dba3a3}
 #fichas [aria-pressed=false]::before{content:"✕";color:inherit}
 #bot{display:flex;gap:10px}
+#nota .dato{display:block}
+#nota .cur{display:block;color:var(--ink);margin-top:6px;text-wrap:balance}
+#sub{margin-top:6px}
+#sub button{min-height:44px}
+#instalar{width:100%;margin-top:14px;min-height:48px;border-radius:24px;background:var(--rule)}
 </style>
 <section id="estudio" hidden>
 <div id="cielo"><canvas id="c" role="img" aria-label="Trozo de cielo estrellado"></canvas>
@@ -81,9 +94,10 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--line);displ
 <label class="fila" for="mag">Estrellas visibles<output id="omag"></output></label><input id="mag" type="range" min="4" max="6.5" step="0.5">
 <label class="fila" for="fov">Campo de visión<output id="ofov"></output></label><input id="fov" type="range" min="40" max="90" step="5">
 <div class="fila">Rotación</div><div id="rot" class="seg"><button data-r="nada">Nada</button><button data-r="poca">Poca</button><button data-r="media">Media</button><button data-r="cualquiera">Cualquiera</button></div>
+<button id="instalar" hidden>Instalar como app</button>
 <small id="guardado"></small>
 <button id="borrar">Borrar resultados</button>
-<small>Estrellas y trazados: catálogo Hipparcos a través de d3-celestial, de Olaf Frohn.</small></dialog>
+<small>Estrellas y trazados: catálogo Hipparcos a través de d3-celestial, de Olaf Frohn. Datos de las fichas: catálogo HYG (Hipparcos) y diámetros medidos JMDC, del JMMC. Los diámetros sin medición directa son estimaciones.</small></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),R=Math.PI/180,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -94,7 +108,7 @@ const ZONAS=['Invierno','Primavera','Verano','Otoño','Norte, casi todo el año'
 const CUMULOS=[['Pléyades',56.75,24.12,0],['Híades',66.75,15.87,0],['Nebulosa de Orión',83.82,-5.39,.5,4],['El Pesebre',130.1,19.67,.7,3.7],['M35',92.2,24.33,.35,5.1],['M41',101.5,-20.75,.4,4.5],['M47',114.15,-14.5,.35,4.4],['Cúmulo Doble',34.9,57.13,.6,4.3],['Cúmulo de Alfa Persei',51.1,49,0],['Galaxia de Andrómeda',10.68,41.27,1,3.4],['Cúmulo de Coma',186.3,26,0],['M7',268.4,-34.8,.7,3.3],['M6',265,-32.2,.4,4.2],['Nebulosa de la Laguna',270.9,-24.4,.6,5],['Omega Centauri',201.7,-47.5,.45,3.9],['47 Tucanae',6,-72.1,.4,4],['Nebulosa de Carina',161,-59.7,1,3],['Pléyades del Sur',160.7,-64.4,0],['Gran Nube de Magallanes',80.9,-69.8,4,1],['Pequeña Nube de Magallanes',13.2,-72.8,2,2.3]];
 
 /* ---- Estado: lista marcada (M), resultados (H) y ajustes, en este navegador y en la cuenta ---- */
-let est=[],con=[],porId={},aj={mag:4.5,fov:60,rot:'poca',modo:'con',reset:0,t:0},M={m:{Ori:1,Tau:1},t:0},H={},db=null,uid=null,habia=false;
+let est=[],con=[],porId={},fichas={},aj={mag:4.5,fov:60,rot:'poca',modo:'con',sub:'se',reset:0,t:0},M={m:{Ori:1,Tau:1},t:0},H={},db=null,uid=null,habia=false;
 const LS='constelaciones-v2',GIROS={nada:0,poca:25,media:80,cualquiera:180};
 const rotVieja=r=>({gradual:'poca',libre:'cualquiera',norte:'nada'})[r]||(r in GIROS?r:'poca');
 const leer=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
@@ -129,7 +143,7 @@ async function conectar(){
  pintarGuardado();
 }
 const marcadas=()=>con.filter(c=>M.m[c.id]);
-const claveE=s=>'r-e-'+s.c+'-'+s.n.normalize('NFD').replace(/[^a-z]/gi,'');
+const claveE=(s,m=aj.sub)=>(m==='no'?'r-n-':'r-e-')+s.c+'-'+s.n.normalize('NFD').replace(/[^a-z]/gi,'');
 const nota10=k=>{const h=H[k]?.h;return h?.length?`${h.filter(Boolean).length} de ${h.length}`:''};
 
 /* ---- Sesión: lo fallado pesa más hasta que se vuelve a acertar ---- */
@@ -169,8 +183,8 @@ function encuadra(c,vale,refugio){
 function siguiente(){
  falladas=new Set();anillos=[];cara='frente';lin=meta=0;
  if(aj.modo==='est'){
-  const s=sortea(estrellas(),claveE),c=porId[s.c];
-  encuadra(c,()=>{const p=pro(s.v);return seVe(p,30)&&(p[1]>56||p[0]>60)},s.v);act.s=s;
+  const s=sortea(estrellas(),s=>claveE(s)),c=porId[s.c];
+  encuadra(c,()=>{const p=pro(s.v);return seVe(p,30)&&(p[1]>56||p[0]>60)&&p[1]<Math.max(Hh*.55,Hh-170)},s.v);act.s=s;if(aj.sub==='no')anillos=[[s,'#8ea6d8']];
  }else{
   const c=sortea(marcadas(),c=>'r-'+c.id);encuadra(c,()=>reconocible(c));
   act.pide=marcadas().filter(x=>x===c||reconocible(x));
@@ -260,25 +274,43 @@ const boton=(t,f)=>{const b=document.createElement('button');b.className='gordo'
 const fuerte=t=>{const b=document.createElement('b');b.textContent=t;return b};
 function voltear(){
  if(!act)return;
- if(cara==='frente'){if(aj.modo==='est')return;cara='dorso';meta=1;pie()}else meta=meta?0:1;
+ if(cara==='frente'){if(aj.modo==='est'&&aj.sub==='se')return;cara='dorso';meta=1;pie()}else meta=meta?0:1;
  animar();
 }
 const avanza=()=>{anotar();siguiente()};
+const linea=(t,k)=>{const x=document.createElement('span');x.className=k;x.textContent=t;return x};
+function ficha(n,s,antes=''){
+ const f=fichas[s.n];if(antes)n.append(linea(antes,'dato'));n.append(fuerte(s.n));if(!f)return;
+ f.datos.forEach(t=>n.append(linea(t,'dato')));if(f.curiosidad)n.append(linea(f.curiosidad,'cur'));
+}
 function pie(){
  const n=$('nota'),b=$('bot'),f=$('fichas');n.textContent='';b.textContent='';f.textContent='';
- const e=aj.modo==='est'&&cara!=='ver';cv.style.touchAction=e&&cara==='frente'?'none':'';
+ const e=aj.modo==='est'&&cara!=='ver';cv.style.touchAction=e&&cara==='frente'&&aj.sub==='se'?'none':'';
  cv.setAttribute('aria-label',cara==='frente'?'Trozo de cielo estrellado':'Se ven: '+con.filter(c=>c.p.some(s=>seVe(pro(s.v),0))).map(c=>c.nombre).join(', '));
  if(cara==='ver'){
-  const c=act.c,r=nota10('r-'+c.id),l=est.filter(s=>s.n&&s.c===c.id).map(s=>s.n+(nota10(claveE(s))?` (${nota10(claveE(s))})`:''));
-  n.append(fuerte(c.nombre));if(r)n.append(' · '+r);if(l.length)n.append(document.createElement('br'),l.join(', '));
+  const c=act.c,r=nota10('r-'+c.id);
+  if(act.toca){
+   ficha(n,act.toca);
+   const q=[['Señalar','se'],['Nombrar','no']].map(([t,m])=>[t,nota10(claveE(act.toca,m))]).filter(x=>x[1]).map(x=>x.join(': ')).join(' · ');
+   if(q)n.append(linea(q,'dato'));
+  }else{
+   n.append(fuerte(c.nombre));if(r)n.append(' · '+r);
+   if(est.some(s=>s.n&&s.c===c.id))n.append(linea('Toca una estrella para ver sus datos','dato'));
+  }
   b.append(boton('Volver',salir));return;
  }
  if(e){
-  if(cara==='frente'){n.append('Señala ',fuerte(act.s.n));b.append(boton('No lo sé',()=>responde(null)))}
-  else{
+  const no=aj.sub==='no';
+  if(cara==='frente'){
+   if(no){n.textContent='¿Qué estrella es?';b.append(boton('Dar la vuelta',voltear))}
+   else{n.append('Señala ',fuerte(act.s.n));b.append(boton('No lo sé',()=>responde(null)))}
+  }else if(no){
+   ficha(n,act.s);
+   const di=ok=>{if(act.hecho)return;act.hecho=true;anota(claveE(act.s),ok);siguiente()};
+   b.append(boton('No la sabía',()=>di(false)),boton('La sabía',()=>di(true)));
+  }else{
    const s=act.elegida;
-   if(s===act.s)n.append(fuerte('Correcto'));
-   else n.append(s?(s.n?`Esa es ${s.n}. `:'Esa no es. '):'',fuerte(act.s.n),' está en el círculo verde.');
+   ficha(n,act.s,s===act.s?'Correcto':s?(s.n?`Esa es ${s.n}. La buscada, en verde:`:'Esa no es. La buscada, en verde:'):'Está en el círculo verde:');
    b.append(boton('Siguiente',avanza));
   }
   return;
@@ -301,18 +333,25 @@ function ver(c){
 
 /* Tocar el cielo: voltea o compara. En «Estrellas», el dedo se engancha a la estrella más cercana. */
 let tocando=false;
-const cerca=e=>{
+const cerca=(e,conNombre)=>{
  const q=cv.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;let m=null,d=34;preparar();
- for(const s of est){if(s.m>act.lim)break;const p=pro(s.v);if(!seVe(p,0))continue;const k=Math.hypot(p[0]-x,p[1]-y)+Math.max(0,s.m)*1.8;if(k<d){d=k;m=s}}
+ for(const s of est){if(s.m>act.lim)break;if(conNombre&&!s.n)continue;const p=pro(s.v);if(!seVe(p,0))continue;const k=Math.hypot(p[0]-x,p[1]-y)+Math.max(0,s.m)*1.8;if(k<d){d=k;m=s}}
  return m;
 };
-const apunta=()=>act&&cara==='frente'&&aj.modo==='est';
+const apunta=()=>act&&cara==='frente'&&aj.modo==='est'&&aj.sub==='se';
 cv.onpointerdown=e=>{if(!apunta())return;tocando=true;try{cv.setPointerCapture(e.pointerId)}catch{}const s=cerca(e);anillos=s?[[s,'#8ea6d8']]:[];dibujar()};
 cv.onpointermove=e=>{if(!tocando)return;const s=cerca(e);anillos=s?[[s,'#8ea6d8']]:[];dibujar()};
 cv.onpointercancel=()=>{if(tocando){tocando=false;anillos=[];dibujar()}};
 let recien=0;
 cv.onpointerup=()=>{if(!tocando)return;tocando=false;recien=Date.now();const s=anillos[0]?.[0];if(s&&apunta())responde(s)};
-cv.onclick=()=>{if(Date.now()-recien>350)voltear()};
+cv.onclick=e=>{
+ if(Date.now()-recien<350)return;
+ if(cara==='ver'){
+  const s=cerca(e,true);
+  if(s){act.toca=s;anillos=[[s,'#8ea6d8']];lin=meta=1;pie();return dibujar()}
+  if(act.toca){act.toca=null;anillos=[];pie();return dibujar()}
+ }
+ voltear()};
 $('volver').onclick=salir;
 addEventListener('keydown',e=>{
  if($('estudio').hidden||$('ajustes').open)return;
@@ -334,11 +373,13 @@ function pintarLista(){
 }
 function pintarInicio(){
  $('modo').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===aj.modo));
+ $('sub').hidden=aj.modo!=='est';$('sub').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===aj.sub));
  const n=marcadas().length,e=estrellas().length,b=$('empezar');
  b.disabled=!n||(aj.modo==='est'&&!e);
  b.textContent=!n?'Marca alguna constelación':aj.modo==='con'?`Estudiar ${n} ${n===1?'constelación':'constelaciones'}`:e?`Estudiar ${e} ${e===1?'estrella':'estrellas'}`:'Las marcadas no tienen estrellas con nombre';
 }
 $('modo').onclick=e=>{const m=e.target.dataset.m;if(m){aj.modo=m;pintarInicio();guardaAjustes()}};
+$('sub').onclick=e=>{const m=e.target.dataset.s;if(m){aj.sub=m;pintarInicio();guardaAjustes()}};
 $('empezar').onclick=()=>{entrar();siguiente()};
 function pintarAjustes(){
  $('mag').value=aj.mag;$('fov').value=aj.fov;
@@ -357,12 +398,19 @@ $('borrar').onclick=()=>{
 const mira=new ResizeObserver(()=>{if(!$('estudio').hidden){medir();dibujar()}});mira.observe(cv);
 document.fonts?.ready.then(()=>dibujar());
 
+/* Instalación: solo donde el navegador la ofrece */
+let oferta=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();oferta=e;$('instalar').hidden=false});
+addEventListener('appinstalled',()=>{oferta=null;$('instalar').hidden=true});
+$('instalar').onclick=async()=>{if(!oferta)return;oferta.prompt();await oferta.userChoice;oferta=null;$('instalar').hidden=true};
+
 /* ---- Arranque ---- */
 async function iniciar(){
  cargarLocal();
  try{
   const pide=async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r};
-  const[a,b]=await Promise.all([pide('estrellas.csv').then(r=>r.text()),pide('constelaciones.json').then(r=>r.json())]);
+  const[a,b,f]=await Promise.all([pide('estrellas.csv').then(r=>r.text()),pide('constelaciones.json').then(r=>r.json()),pide('fichas.json').then(r=>r.json())]);
+  f.forEach(x=>fichas[x.nombre]=x);
   est=a.trim().split('\n').slice(1).map(l=>{const[x,y,m,bv,n,c]=l.trim().split(',');return{v:vec(+x,+y),m:+m,bv:+bv,n:n||'',c:c||''}});
   con=b.map(c=>({...c,v:c.lineas.map(l=>l.map(p=>vec(...p)))}));
  }catch{$('lista').firstElementChild.textContent='No se han podido cargar las estrellas. Recarga la página para intentarlo de nuevo.';return}
@@ -379,4 +427,5 @@ async function iniciar(){
 }
 iniciar();
 }
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
