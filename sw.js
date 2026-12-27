@@ -1,5 +1,5 @@
 // Guarda la app para usarla sin conexión. Con red, siempre intenta la versión más nueva.
-const CAJA='constelaciones-v4';
+const CAJA='constelaciones-v5';
 const BASE=['./','estrellas.csv','constelaciones.json','fichas.json','manifest.webmanifest','icono-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CAJA).then(c=>c.addAll(BASE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('constelaciones-')&&x!==CAJA).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
