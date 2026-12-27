@@ -24,6 +24,9 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;curso
 .gordo{flex:1;min-height:52px;border-radius:26px;background:var(--fill);font-weight:500}
 .gordo:active{background:var(--rule)}
 .gordo:disabled{color:var(--soft);cursor:default}
+.gordo.bien{background:#1d4a34;color:#b5f0cb}
+.gordo.mal{background:#5a2229;color:#ffc6c6}
+.gordo.bien:active,.gordo.mal:active{filter:brightness(1.25)}
 .icono{width:44px;display:grid;place-items:center;color:var(--soft)}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;border-radius:22px;color:var(--soft);font-size:15px;padding:0 6px}
@@ -381,7 +384,7 @@ let raf=0;
 function animar(){cancelAnimationFrame(raf);if(quieto){lin=meta;return dibujar()}const paso=()=>{lin+=Math.sign(meta-lin)*Math.min(.09,Math.abs(meta-lin));dibujar();if(lin!==meta)raf=requestAnimationFrame(paso)};paso()}
 
 /* ---- Pantalla de estudio ---- */
-const boton=(t,f)=>{const b=document.createElement('button');b.className='gordo';b.textContent=t;b.onclick=f;return b};
+const boton=(t,f,k='')=>{const b=document.createElement('button');b.className='gordo '+k;b.textContent=t;b.onclick=f;return b};
 const fuerte=t=>{const b=document.createElement('b');b.textContent=t;return b};
 function voltear(){
  if(!act)return;
@@ -418,12 +421,12 @@ function pie(){
  if(e){
   const no=aj.sub==='no';
   if(cara==='frente'){
-   if(no){n.textContent='¿Qué estrella es?';b.append(boton('Dar la vuelta',voltear))}
+   if(no){n.textContent='¿Qué estrella es?';b.append(boton('Revelar',voltear))}
    else{n.append('Señala ',fuerte(act.s.n));b.append(boton('No lo sé',()=>responde(null)))}
   }else if(no){
    ficha(n,act.s,aj.ver);
    const di=ok=>{if(act.hecho)return;act.hecho=true;anota(claveE(act.s),ok);siguiente()};
-   b.append(boton('No la sabía',()=>di(false)),boton('La sabía',()=>di(true)));
+   b.append(boton('No la sabía',()=>di(false),'mal'),boton('La sabía',()=>di(true),'bien'));
   }else{
    const s=act.elegida;
    if(s)n.append(s===act.s?linea('✓ Correcto','pastilla bien'):linea('✕ Incorrecto','pastilla mal'));
@@ -433,7 +436,7 @@ function pie(){
   }
   return;
  }
- if(cara==='frente'){n.textContent='¿Qué constelaciones ves?';b.append(boton('Dar la vuelta',voltear));return}
+ if(cara==='frente'){n.textContent='¿Qué constelaciones ves?';b.append(boton('Revelar',voltear));return}
  n.textContent=act.pide.length>1?'Toca las que no hayas reconocido':'Tócala si no la has reconocido';
  act.pide.forEach(c=>{const x=document.createElement('button');x.textContent=c.nombre;x.setAttribute('aria-pressed',!falladas.has(c.id));
   x.onclick=()=>{falladas.has(c.id)?falladas.delete(c.id):falladas.add(c.id);x.setAttribute('aria-pressed',!falladas.has(c.id))};f.append(x)});
