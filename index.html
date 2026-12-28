@@ -95,7 +95,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:poi
 .hoja header button{color:var(--soft)}
 .fila{display:flex;justify-content:space-between;margin-top:14px}
 .fila output{color:var(--soft)}
-input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--line);display:block}
+/* Barra con dos manejadores: --a y --b son los extremos del intervalo, de 0 a 1 */
+.doble{position:relative;height:44px;cursor:pointer;touch-action:pan-y;--x:calc(12px + (100% - 24px)*var(--a));--y:calc(12px + (100% - 24px)*var(--b))}
+.doble::before{content:"";position:absolute;inset:20px 0;border-radius:2px;background:linear-gradient(90deg,var(--izq,var(--rule)) var(--x),var(--line) var(--x) var(--y),var(--rule) var(--y))}
+#d-mag{--izq:#5f74a3}
+.doble input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;pointer-events:none;outline:none}
+.doble input::-webkit-slider-runnable-track{background:none;height:24px}
+.doble input::-moz-range-track{background:none}
+.doble input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border:3px solid #10151f;border-radius:50%;background:#a9bdea}
+.doble input::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border:3px solid #10151f;border-radius:50%;background:#a9bdea}
+.doble input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--ink)}
+.doble input:focus-visible::-moz-range-thumb{outline:2px solid var(--ink)}
 #rot{margin-top:8px}
 #ver{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:2px}
 #ver label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
@@ -104,8 +114,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--line);displ
 #borrar{color:var(--soft);padding:0;font-size:15px;margin-top:8px}
 </style>
 <dialog id="ajustes" class="hoja" aria-labelledby="ta"><header><h2 id="ta">Ajustes</h2><button id="cerrar">Cerrar</button></header>
-<label class="fila" for="mag">Estrellas visibles<output id="omag"></output></label><input id="mag" type="range" min="4" max="6.5" step="0.5">
-<label class="fila" for="fov">Campo de visión<output id="ofov"></output></label><input id="fov" type="range" min="40" max="90" step="5">
+<div class="fila">Estrellas visibles<output id="omag"></output></div><div class="doble" id="d-mag"><input id="mag" type="range" min="4" max="6.5" step="0.5" aria-label="Estrellas visibles, un extremo"><input id="mag2" type="range" min="4" max="6.5" step="0.5" aria-label="Estrellas visibles, otro extremo"></div>
+<div class="fila">Campo de visión<output id="ofov"></output></div><div class="doble" id="d-fov"><input id="fov" type="range" min="40" max="90" step="5" aria-label="Campo de visión, un extremo"><input id="fov2" type="range" min="40" max="90" step="5" aria-label="Campo de visión, otro extremo"></div>
 <div class="fila">Rotación</div><div id="rot" class="seg"><button data-r="nada">Nada</button><button data-r="poca">Poca</button><button data-r="media">Media</button><button data-r="cualquiera">Cualquiera</button></div>
 <div class="fila">Datos al estudiar estrellas</div><div id="ver"><label><input type="checkbox" id="v-tipo">Tipo</label><label><input type="checkbox" id="v-tam">Tamaño</label><label><input type="checkbox" id="v-dist">Distancia</label><label><input type="checkbox" id="v-cur">Curiosidad</label></div>
 <button id="instalar" hidden>Instalar como app</button>
@@ -256,6 +266,10 @@ async function conectar(){
  }catch{db=null}
  pintarGuardado();
 }
+/* Intervalos de campo y magnitud: los dos extremos se guardan sin orden, porque los manejadores se pueden cruzar */
+const PASO={mag:.5,fov:5};
+const rango=k=>{const a=aj[k],b=aj[k+'2']??a;return[Math.min(a,b),Math.max(a,b)]};
+const alAzar=k=>{const[a,b]=rango(k);return a+PASO[k]*Math.floor(Math.random()*(Math.round((b-a)/PASO[k])+1))};
 const marcadas=()=>con.filter(c=>M.m[c.id]);
 const claveE=(s,m=aj.sub)=>(m==='no'?'r-n-':'r-e-')+s.c+'-'+s.n.normalize('NFD').replace(/[^a-z]/gi,'');
 const nota10=k=>{const h=H[k]?.h;return h?.length?`${h.filter(Boolean).length} de ${h.length}`:''};
@@ -282,13 +296,13 @@ function mueve(v,ang){
  return uni(v.map((x,i)=>x+j*(Math.cos(a)*e[i]+Math.sin(a)*n[i])));
 }
 function encuadra(c,vale,refugio){
- const lim=Math.max(aj.mag,Math.min(6,Math.max(...c.p.map(s=>s.m)))),entre=Math.random()<.55;
+ const fov=alAzar('fov'),lim=Math.max(alAzar('mag'),Math.min(6,Math.max(...c.p.map(s=>s.m)))),entre=Math.random()<.55;
  let mejor=null;
  for(let i=0;i<120;i++){
   let v=c.v0;
   if(entre&&i<70){const o=azar(c.vec),p=.35+Math.random()*.35;v=uni(v.map((x,j)=>x*(1-p)+o.v0[j]*p))}
   if(i>=100&&refugio)v=refugio;
-  act={c,v:mueve(v,i>=100&&refugio?6:10),x:Math.random()*2-1,lim,fov:aj.fov};preparar();
+  act={c,v:mueve(v,i>=100&&refugio?6:10),x:Math.random()*2-1,lim,fov};preparar();
   if(vale())return;
   const n=cuenta(c);if(!mejor||n>mejor.n)mejor={n,a:act};
  }
@@ -448,7 +462,7 @@ function salir(){anotar();cancelAnimationFrame(raf);act=null;$('estudio').hidden
 function ver(c){
  entrar();cara='ver';lin=meta=1;anillos=[];
  const r=Math.max(...c.v.flat().map(p=>Math.acos(Math.min(1,dot(p,c.v0)))/R));
- act={c,v:c.v0,x:0,lim:Math.max(aj.mag,Math.min(6,Math.max(...c.p.map(s=>s.m)))),fov:Math.max(45,Math.min(130,r*3.1))};
+ act={c,v:c.v0,x:0,lim:Math.max(rango('mag')[1],Math.min(6,Math.max(...c.p.map(s=>s.m)))),fov:Math.max(45,Math.min(130,r*3.1))};
  preparar();pie();dibujar();
 }
 
@@ -537,8 +551,12 @@ $('modo').onclick=e=>{const m=e.target.dataset.m;if(m){aj.modo=m;pintarInicio();
 $('sub').onclick=e=>{const m=e.target.dataset.s;if(m){aj.sub=m;pintarInicio();guardaAjustes()}};
 $('empezar').onclick=()=>{entrar();siguiente()};
 function pintarAjustes(){
- $('mag').value=aj.mag;$('fov').value=aj.fov;
- $('omag').textContent=`hasta magnitud ${String(aj.mag).replace('.',',')}${aj.mag>=6?' · Bortle 4':''}`;$('ofov').textContent=aj.fov+'°';
+ for(const k in PASO){
+  const i=$(k),[a,b]=rango(k),n=v=>(v-i.min)/(i.max-i.min);
+  i.value=aj[k];$(k+'2').value=aj[k+'2']??aj[k];$('d-'+k).style.setProperty('--a',n(a));$('d-'+k).style.setProperty('--b',n(b));
+ }
+ const[m,m2]=rango('mag'),[f,f2]=rango('fov'),co=x=>String(x).replace('.',',');
+ $('omag').textContent=`hasta magnitud ${co(m)}${m2>m?'–'+co(m2):''}${m>=6?' · Bortle 4':''}`;$('ofov').textContent=`${f}${f2>f?'–'+f2:''}°`;
  $('rot').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===aj.rot));
  for(const k in aj.ver)$('v-'+k).checked=!!aj.ver[k];
  $('borrar').textContent='Borrar resultados';pintarGuardado();
@@ -546,7 +564,17 @@ function pintarAjustes(){
 $('abrir').onclick=()=>{pintarAjustes();$('ajustes').showModal()};
 $('cerrar').onclick=()=>$('ajustes').close();
 $('ajustes').onclick=e=>{if(e.target===$('ajustes')&&e.clientY<$('ajustes').getBoundingClientRect().top)$('ajustes').close()};
-for(const k of['mag','fov']){$(k).oninput=()=>{aj[k]=+$(k).value;pintarAjustes()};$(k).onchange=guardaAjustes}
+for(const k in PASO){
+ const pon=(id,v)=>{if(aj[k+'2']==null)aj[k+'2']=aj[k];if(aj[id]===v)return;aj[id]=v;pintarAjustes()};
+ for(const id of[k,k+'2']){$(id).oninput=()=>pon(id,+$(id).value);$(id).onchange=guardaAjustes}
+ /* El dedo mueve el manejador más cercano. Un desplazamiento vertical no cambia nada. */
+ const d=$('d-'+k),i=$(k);let id=null,x0=0,mueve=false;
+ const valor=e=>{const q=d.getBoundingClientRect(),t=Math.max(0,Math.min(1,(e.clientX-q.left-12)/(q.width-24)));return Math.round((+i.min+t*(i.max-i.min))/PASO[k])*PASO[k]};
+ d.onpointerdown=e=>{if(!e.isPrimary)return;const v=valor(e),b=aj[k+'2']??aj[k];id=Math.abs(aj[k]-v)<Math.abs(b-v)?k:k+'2';x0=e.clientX;mueve=false;try{d.setPointerCapture(e.pointerId)}catch{}};
+ d.onpointermove=e=>{if(!id)return;if(!mueve&&Math.abs(e.clientX-x0)<5)return;mueve=true;pon(id,valor(e))};
+ d.onpointerup=e=>{if(!id)return;pon(id,valor(e));id=null;guardaAjustes()};
+ d.onpointercancel=()=>{if(id&&mueve)guardaAjustes();id=null};
+}
 $('ver').onchange=e=>{aj.ver={...aj.ver,[e.target.id.slice(2)]:e.target.checked?1:0};guardaAjustes()};
 $('rot').onclick=e=>{const r=e.target.dataset.r;if(r){aj.rot=r;pintarAjustes();guardaAjustes()}};
 $('borrar').onclick=()=>{
