@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Flashcards de constelaciones</title>
-<meta name="claude:search" content="App para aprender a reconocer constelaciones y estrellas a simple vista. Se marcan en una lista las constelaciones que se quieren estudiar y se practica con flashcards de cielo real sin líneas, o con estrellas: señalarlas por su nombre o decir cómo se llaman, con una ficha de datos de cada una. Incluye una guía de los tipos de estrellas. El encuadre y el giro cambian cada vez. Interfaz minimalista y oscura. Constellation trainer con el cielo de Stellarium.">
+<meta name="claude:search" content="App para aprender a reconocer constelaciones y estrellas a simple vista. Se marcan en una lista, por estaciones o personalizada, las constelaciones que se quieren estudiar y se practica con flashcards de cielo real sin líneas, o con estrellas: señalarlas por su nombre o decir cómo se llaman, con una ficha de datos de cada una. Incluye una guía de los tipos de estrellas. El encuadre y el giro cambian cada vez. Interfaz minimalista y oscura. Constellation trainer con el cielo de Stellarium.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090c13">
 <meta name="description" content="Aprende a reconocer constelaciones y estrellas a simple vista.">
@@ -40,15 +40,26 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;curso
 #abreGuia{color:var(--soft);padding:0 10px}
 h1{font-size:28px;font-weight:500;line-height:1.1;margin:0}
 #lista{overflow-y:auto;padding:0 20px 20px}
-#lista h2{font-size:15px;font-weight:400;color:var(--soft);margin:22px 0 4px}
+#lista h2{font-size:18px;font-weight:500;margin:0;flex:1}
 #lista div{display:flex;align-items:center}
+#lista section{border-top:1px solid var(--fill);padding:6px 0}
+#lista .todas{padding-bottom:6px}
+#lista .vacia{margin:0 0 10px;color:var(--soft);font-size:16px}
 #lista label{width:44px;height:46px;margin-left:-11px;display:grid;place-items:center;flex:none;cursor:pointer}
 input[type=checkbox]{appearance:none;width:22px;height:22px;margin:0;border:1.5px solid #56637f;border-radius:6px;cursor:pointer;display:grid;place-items:center}
 input[type=checkbox]:checked{background:var(--line);border-color:var(--line)}
+input[type=checkbox]:indeterminate{border-color:var(--line)}
+input[type=checkbox]:indeterminate::after{content:"";width:10px;height:2px;border-radius:1px;background:var(--line)}
 input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
-#lista div button{flex:1;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:0 0 0 4px;min-height:46px;color:var(--soft)}
-#lista .si button{color:var(--ink)}
-#lista small{color:var(--soft);font-size:14px}
+#lista div button{flex:1;display:flex;align-items:center;gap:10px;text-align:left;padding:0 0 0 4px;min-height:46px;color:var(--soft)}
+#lista .si button,#lista h2 button{color:var(--ink)}
+#lista h2 button{width:100%;font-weight:500;line-height:1.2}
+#lista h2 button span{flex:1}
+#lista small{color:var(--soft);font-size:14px;font-weight:400;flex:none}
+#lista h2 svg{flex:none;width:18px;height:18px;margin:0 2px 0 0;color:var(--soft);transition:transform .15s}
+#lista [aria-expanded=false] svg{transform:rotate(-90deg)}
+#lista .fila-c .mas{flex:none;width:44px;margin-right:-11px;padding:0;justify-content:center;color:var(--soft)}
+#lista .fila-c .menos{color:var(--line)}
 #abajo{padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--fill)}
 #abajo .gordo{width:100%;margin-top:10px;background:var(--line);color:#0a0e18}
 #abajo .gordo:disabled{background:var(--fill);color:var(--soft)}
@@ -111,7 +122,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:poi
 #ver label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
 #ver input{flex:none}
 .hoja small{display:block;color:var(--soft);font-size:13px;margin-top:14px}
-#borrar{color:var(--soft);padding:0;font-size:15px;margin-top:8px}
 </style>
 <dialog id="ajustes" class="hoja" aria-labelledby="ta"><header><h2 id="ta">Ajustes</h2><button id="cerrar">Cerrar</button></header>
 <div class="fila">Estrellas visibles<output id="omag"></output></div><div class="doble" id="d-mag"><input id="mag" type="range" min="4" max="6.5" step="0.5" aria-label="Estrellas visibles, un extremo"><input id="mag2" type="range" min="4" max="6.5" step="0.5" aria-label="Estrellas visibles, otro extremo"></div>
@@ -120,7 +130,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:poi
 <div class="fila">Datos al estudiar estrellas</div><div id="ver"><label><input type="checkbox" id="v-tipo">Tipo</label><label><input type="checkbox" id="v-tam">Tamaño</label><label><input type="checkbox" id="v-dist">Distancia</label><label><input type="checkbox" id="v-cur">Curiosidad</label></div>
 <button id="instalar" hidden>Instalar como app</button>
 <small id="guardado"></small>
-<button id="borrar">Borrar resultados</button>
 <small>Estrellas y trazados: catálogo Hipparcos a través de d3-celestial, de Olaf Frohn. Datos de las fichas: catálogo HYG (Hipparcos) y diámetros medidos JMDC, del JMMC. Los diámetros sin medición directa son estimaciones.</small></dialog>
 <style>
 .pun{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;flex:none}
@@ -231,14 +240,14 @@ const azar=l=>l[Math.random()*l.length|0];
 const ZONAS=['Invierno','Primavera','Verano','Otoño','Norte, casi todo el año','Muy al sur, apenas visibles desde Canarias'];
 const CUMULOS=[['Pléyades',56.75,24.12,0],['Híades',66.75,15.87,0],['Nebulosa de Orión',83.82,-5.39,.5,4],['El Pesebre',130.1,19.67,.7,3.7],['M35',92.2,24.33,.35,5.1],['M41',101.5,-20.75,.4,4.5],['M47',114.15,-14.5,.35,4.4],['Cúmulo Doble',34.9,57.13,.6,4.3],['Cúmulo de Alfa Persei',51.1,49,0],['Galaxia de Andrómeda',10.68,41.27,1,3.4],['Cúmulo de Coma',186.3,26,0],['M7',268.4,-34.8,.7,3.3],['M6',265,-32.2,.4,4.2],['Nebulosa de la Laguna',270.9,-24.4,.6,5],['Omega Centauri',201.7,-47.5,.45,3.9],['47 Tucanae',6,-72.1,.4,4],['Nebulosa de Carina',161,-59.7,1,3],['Pléyades del Sur',160.7,-64.4,0],['Gran Nube de Magallanes',80.9,-69.8,4,1],['Pequeña Nube de Magallanes',13.2,-72.8,2,2.3]];
 
-/* ---- Estado: lista marcada (M), resultados (H) y ajustes, en este navegador y en la cuenta ---- */
-let est=[],con=[],porId={},fichas={},aj={mag:4.5,fov:60,rot:'poca',modo:'con',sub:'se',ver:{tipo:1,tam:1,dist:1,cur:1},reset:0,t:0},M={m:{Ori:1,Tau:1},t:0},H={},db=null,uid=null,habia=false;
+/* ---- Estado: lista marcada (M), lista personalizada (M.p) y ajustes, en este navegador y en la cuenta ---- */
+let est=[],con=[],porId={},fichas={},aj={mag:4.5,fov:60,rot:'poca',modo:'con',sub:'se',ver:{tipo:1,tam:1,dist:1,cur:1},reset:0,t:0},M={m:{Ori:1,Tau:1},p:[],t:0},H,db=null,uid=null,habia=false;
 const LS='constelaciones-v2',GIROS={nada:0,poca:25,media:80,cualquiera:180};
 const rotVieja=r=>({gradual:'poca',libre:'cualquiera',norte:'nada'})[r]||(r in GIROS?r:'poca');
 const leer=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 function cargarLocal(){
  const d=leer(LS);
- if(d){habia=true;Object.assign(aj,d.aj);M=d.M||M;H=d.H||{}}
+ if(d){habia=true;Object.assign(aj,d.aj);M={p:[],...(d.M||M)};H=d.H}
  else{const v=leer('constelaciones-v1');if(v){Object.assign(aj,v.aj,{reset:0,t:0});for(const k in v.P||{})if(!k.includes('-'))M.m[k]=1}}
  aj.rot=rotVieja(aj.rot);
 }
@@ -247,21 +256,19 @@ const cola={};let fallo=false;
 function subir(id,d){if(!db)return;const x=JSON.parse(JSON.stringify({...d,id}));cola[id]=(cola[id]||Promise.resolve()).then(()=>db.doc(`data/users/${uid}/${id}`).set(x)).then(()=>{fallo=false},()=>{fallo=true}).then(pintarGuardado)}
 const guardaAjustes=()=>{aj.t=Date.now();guardarLocal();subir('ajustes',aj)};
 const guardaLista=()=>{M.t=Date.now();guardarLocal();subir('lista',M)};
-const pintarGuardado=()=>{$('guardado').textContent=db&&!fallo?'La lista y los resultados se guardan en tu cuenta.':'La lista y los resultados se guardan solo en este navegador.'};
+const pintarGuardado=()=>{$('guardado').textContent=db&&!fallo?'Tus listas y ajustes se guardan en tu cuenta.':'Tus listas y ajustes se guardan solo en este navegador.'};
 async function conectar(){
  try{
   const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
   const id=await u.id();if(!id)return;
   const s=await d.collection('data/users/'+id).get(),n={};
-  s.docs.forEach(x=>{const v=x.data();if(v&&v.id)n[v.id]=JSON.parse(JSON.stringify(v))});
+  s.docs.forEach(x=>{const v=x.data();if(v&&v.id&&!v.id.startsWith('r-'))n[v.id]=JSON.parse(JSON.stringify(v))});
   db=d;uid=id;
   if(n.ajustes&&n.ajustes.t>aj.t){Object.assign(aj,n.ajustes);delete aj.id;aj.rot=rotVieja(aj.rot);aj.modo=aj.modo==='est'?'est':'con'}else if(aj.t)subir('ajustes',aj);
   if(n.lista){
-   if(!habia&&M.t){M.m={...n.lista.m,...M.m};guardaLista()}
-   else if(n.lista.t>M.t)M={m:n.lista.m||{},t:n.lista.t};else if(M.t>n.lista.t)subir('lista',M);
+   if(!habia&&M.t){M.m={...n.lista.m,...M.m};M.p=[...new Set([...(n.lista.p||[]),...M.p])];guardaLista()}
+   else if(n.lista.t>M.t)M={m:n.lista.m||{},p:n.lista.p||[],t:n.lista.t};else if(M.t>n.lista.t)subir('lista',M);
   }else{for(const k in n)if(porId[k]&&!M.t)M.m[k]=1;if(M.t)subir('lista',M)}
-  for(const k in n)if(k.startsWith('r-')&&(!H[k]||n[k].t>H[k].t))H[k]={h:n[k].h||[],t:n[k].t};
-  for(const k in H){if(H[k].t<aj.reset)delete H[k];else if(!n[k]||n[k].t<H[k].t)subir(k,H[k])}
   guardarLocal();pintarLista();pintarAjustes();
  }catch{db=null}
  pintarGuardado();
@@ -272,13 +279,11 @@ const rango=k=>{const a=aj[k],b=aj[k+'2']??a;return[Math.min(a,b),Math.max(a,b)]
 const alAzar=k=>{const[a,b]=rango(k);return a+PASO[k]*Math.floor(Math.random()*(Math.round((b-a)/PASO[k])+1))};
 const marcadas=()=>con.filter(c=>M.m[c.id]);
 const claveE=(s,m=aj.sub)=>(m==='no'?'r-n-':'r-e-')+s.c+'-'+s.n.normalize('NFD').replace(/[^a-z]/gi,'');
-const nota10=k=>{const h=H[k]?.h;return h?.length?`${h.filter(Boolean).length} de ${h.length}`:''};
 
 /* ---- Sesión: lo fallado pesa más hasta que se vuelve a acertar ---- */
 const peso={};let ultima=null;
 function anota(k,ok){
  peso[k]=ok?Math.max(1,(peso[k]||1)-1):3;
- H[k]={h:[...(H[k]?.h||[]),ok?1:0].slice(-10),t:Date.now()};guardarLocal();subir(k,H[k]);
 }
 function sortea(l,clave){
  const o=l.filter(x=>clave(x)!==ultima),q=o.length?o:l;let n=Math.random()*q.reduce((a,x)=>a+(peso[clave(x)]||1),0);
@@ -421,13 +426,11 @@ function pie(){
  const e=aj.modo==='est'&&cara!=='ver';cv.style.touchAction=e&&cara==='frente'&&aj.sub==='se'?'none':'';
  cv.setAttribute('aria-label',cara==='frente'?'Trozo de cielo estrellado':'Se ven: '+con.filter(c=>c.p.some(s=>seVe(pro(s.v),0))).map(c=>c.nombre).join(', '));
  if(cara==='ver'){
-  const c=act.c,r=nota10('r-'+c.id);
+  const c=act.c;
   if(act.toca){
    ficha(n,act.toca);
-   const q=[['Señalar','se'],['Nombrar','no']].map(([t,m])=>[t,nota10(claveE(act.toca,m))]).filter(x=>x[1]).map(x=>x.join(': ')).join(' · ');
-   if(q)n.append(linea(q,'dato'));
   }else{
-   n.append(fuerte(c.nombre));if(r)n.append(' · '+r);
+   n.append(fuerte(c.nombre));
    if(est.some(s=>s.n&&s.c===c.id))n.append(linea('Toca una estrella para ver sus datos','dato'));
   }
   b.append(boton('Volver',salir));return;
@@ -529,16 +532,52 @@ $('cierraGuia').onclick=()=>$('guia').close();
 $('tipo').onclick=e=>{if(e.target===$('tipo')&&e.clientY<$('tipo').getBoundingClientRect().top)$('tipo').close()};
 
 /* ---- Lista y ajustes ---- */
-function pintarLista(){
+/* Cada casilla de grupo guarda qué constelaciones abarca; refresca() pone al día todas sin rehacer la lista */
+let grupos=[],filas=[];
+const crea=(k,c,t)=>{const x=document.createElement(k);if(c)x.className=c;if(t)x.textContent=t;return x};
+const FLECHA='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>',
+ MAS='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg>',
+ MENOS='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12"/></svg>';
+function casilla(id,txt,cambia){const a=crea('label'),x=crea('input');x.type='checkbox';x.id=id;x.setAttribute('aria-label',txt);x.onchange=()=>{cambia(x.checked);guardaLista();refresca()};a.append(x);return[a,x]}
+/* Marca o desmarca un grupo: si están todas, las quita; si falta alguna, las pone */
+function casillaGrupo(id,txt,ids,cuenta){
+ const[a,x]=casilla(id,txt,()=>{const todas=ids.every(k=>M.m[k]);ids.forEach(k=>{if(todas)delete M.m[k];else M.m[k]=1})});
+ x.disabled=!ids.length;grupos.push({x,ids,cuenta});return a;
+}
+function filaC(c,mia){
+ const d=crea('div','fila-c'),b=crea('button','',c.nombre),en=M.p.includes(c.id),q=crea('button','mas'+(en?' menos':'')),id=(mia?'mp-':'m-')+c.id;
+ const[a,x]=casilla(id,'Estudiar '+c.nombre,v=>{if(v)M.m[c.id]=1;else delete M.m[c.id]});
+ b.setAttribute('aria-label','Ver '+c.nombre);b.onclick=()=>ver(c);
+ q.innerHTML=en?MENOS:MAS;q.id='q'+id;q.setAttribute('aria-label',en?`Quitar ${c.nombre} de la lista personalizada`:`Añadir ${c.nombre} a la lista personalizada`);
+ q.onclick=()=>{M.p=en?M.p.filter(k=>k!==c.id):[...M.p,c.id];guardaLista();pintarLista(q.id)};
+ filas.push({d,x,id:c.id});d.append(a,b,q);return d;
+}
+function apartado(k,titulo,cs,mia){
+ const s=crea('section'),d=crea('div'),h=crea('h2'),b=crea('button'),n=crea('small'),cerrado=!!aj.col?.[k];
+ b.id='ap-'+k;b.append(crea('span','',titulo),n);b.insertAdjacentHTML('beforeend',FLECHA);b.setAttribute('aria-expanded',!cerrado);
+ b.onclick=()=>{aj.col={...aj.col,[k]:cerrado?0:1};guardaAjustes();pintarLista(b.id)};
+ h.append(b);d.append(casillaGrupo('g-'+k+'-t','Marcar o desmarcar todo: '+titulo,cs.map(c=>c.id),n),h);s.append(d);
+ if(!cerrado){if(mia&&!cs.length)s.append(crea('p','vacia','Añade aquí constelaciones con el botón + de los otros apartados.'));s.append(...cs.map(c=>filaC(c,mia)))}
+ return s;
+}
+/* ancla: el botón que se acaba de tocar, que debe quedarse en el mismo sitio de la pantalla */
+function pintarLista(ancla){
  if(!con.length)return;
- const l=$('lista'),y=l.scrollTop;
- l.replaceChildren(...ZONAS.flatMap((z,i)=>{const h=document.createElement('h2');h.textContent=z;return[h,...con.filter(c=>c.zona===i).map(c=>{
-  const d=document.createElement('div'),a=document.createElement('label'),x=document.createElement('input'),b=document.createElement('button'),n=document.createElement('span'),s=document.createElement('small');
-  x.type='checkbox';x.id='m-'+c.id;x.checked=!!M.m[c.id];x.setAttribute('aria-label','Estudiar '+c.nombre);d.className=x.checked?'si':'';
-  x.onchange=()=>{if(x.checked)M.m[c.id]=1;else delete M.m[c.id];d.className=x.checked?'si':'';guardaLista();pintarInicio()};
-  n.textContent=c.nombre;s.textContent=nota10('r-'+c.id);b.setAttribute('aria-label','Ver '+c.nombre+(s.textContent?', '+s.textContent:''));b.onclick=()=>ver(c);
-  a.append(x);b.append(n,s);d.append(a,b);return d})]}));
- l.scrollTop=y;pintarInicio();
+ const l=$('lista'),y=l.scrollTop,p0=ancla&&$(ancla)?.getBoundingClientRect().top;
+ grupos=[];filas=[];
+ const t=crea('div','todas'),n=crea('small'),e=crea('h2');
+ const bt=crea('button');bt.append(crea('span','','Todas las constelaciones'),n);e.append(bt);
+ t.append(casillaGrupo('g-todas-t','Marcar o desmarcar todas las constelaciones',con.map(c=>c.id),n),e);
+ bt.onclick=()=>$('g-todas-t').click();bt.tabIndex=-1;
+ l.replaceChildren(t,apartado('mia','Lista personalizada',M.p.map(k=>porId[k]).filter(Boolean),true),...ZONAS.map((z,i)=>apartado('z'+i,z,con.filter(c=>c.zona===i))));
+ l.scrollTop=y;
+ const q=ancla&&$(ancla);if(q){l.scrollTop+=q.getBoundingClientRect().top-p0;q.focus({preventScroll:true})}
+ refresca();
+}
+function refresca(){
+ for(const f of filas){f.x.checked=!!M.m[f.id];f.d.classList.toggle('si',f.x.checked)}
+ for(const g of grupos){const n=g.ids.filter(k=>M.m[k]).length;g.x.checked=n>0&&n===g.ids.length;g.x.indeterminate=n>0&&n<g.ids.length;g.cuenta.textContent=n?`${n} ${n===1?'marcada':'marcadas'}`:''}
+ pintarInicio();
 }
 function pintarInicio(){
  $('modo').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===aj.modo));
@@ -559,7 +598,7 @@ function pintarAjustes(){
  $('omag').textContent=`hasta magnitud ${co(m)}${m2>m?'–'+co(m2):''}${m>=6?' · Bortle 4':''}`;$('ofov').textContent=`${f}${f2>f?'–'+f2:''}°`;
  $('rot').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===aj.rot));
  for(const k in aj.ver)$('v-'+k).checked=!!aj.ver[k];
- $('borrar').textContent='Borrar resultados';pintarGuardado();
+ pintarGuardado();
 }
 $('abrir').onclick=()=>{pintarAjustes();$('ajustes').showModal()};
 $('cerrar').onclick=()=>$('ajustes').close();
@@ -577,9 +616,6 @@ for(const k in PASO){
 }
 $('ver').onchange=e=>{aj.ver={...aj.ver,[e.target.id.slice(2)]:e.target.checked?1:0};guardaAjustes()};
 $('rot').onclick=e=>{const r=e.target.dataset.r;if(r){aj.rot=r;pintarAjustes();guardaAjustes()}};
-$('borrar').onclick=()=>{
- if($('borrar').textContent==='Borrar resultados'){$('borrar').textContent='¿Seguro? Toca otra vez para borrarlos';return}
- H={};for(const k in peso)delete peso[k];aj.reset=Date.now();guardaAjustes();pintarAjustes();pintarLista();$('borrar').textContent='Resultados borrados'};
 const mira=new ResizeObserver(()=>{if(!$('estudio').hidden){medir();dibujar()}});mira.observe(cv);
 document.fonts?.ready.then(()=>dibujar());
 
