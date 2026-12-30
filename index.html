@@ -642,7 +642,7 @@ function pintarInicio(){
  $('modo').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===(aj.modo==='est'?aj.sub:'con')));
  const n=marcadas().length,e=estrellas().length,b=$('empezar');
  b.disabled=!n||(aj.modo==='est'&&!e);
- b.textContent=!n?'Marca alguna constelación':aj.modo==='con'?`Estudiar ${n} ${n===1?'constelación':'constelaciones'}`:e?`Estudiar ${e} ${e===1?'estrella':'estrellas'}`:'Las marcadas no tienen estrellas con nombre';
+ b.textContent=!n?'Marca alguna constelación':aj.modo==='con'?`Reconocer ${n} ${n===1?'constelación':'constelaciones'}`:e?`${aj.sub==='no'?'Nombrar':'Señalar'} ${e} ${e===1?'estrella':'estrellas'}`:'Las marcadas no tienen estrellas con nombre';
 }
 /* Tres ejercicios en un solo nivel; por dentro siguen siendo modo (con/est) y submodo (se/no) */
 $('modo').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;aj.modo=m==='con'?'con':'est';if(m!=='con')aj.sub=m;pintarInicio();guardaAjustes()};
